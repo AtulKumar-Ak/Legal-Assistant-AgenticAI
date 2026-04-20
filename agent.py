@@ -1,8 +1,3 @@
-"""
-agent.py — Legal Document Assistant
-Shared agent module used by both the notebook and Streamlit UI.
-Run standalone for a quick sanity check:  python agent.py
-"""
 
 import os
 from dotenv import load_dotenv
@@ -17,9 +12,8 @@ from langgraph.checkpoint.memory import MemorySaver
 
 load_dotenv()
 
-# ─────────────────────────────────────────────────────────────────────────────
 # KNOWLEDGE BASE  (12 documents — one specific topic each)
-# ─────────────────────────────────────────────────────────────────────────────
+
 
 DOCUMENTS = [
     {
@@ -378,33 +372,22 @@ limitation period bars the claim entirely."""
 ]
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 # STATE
-# ─────────────────────────────────────────────────────────────────────────────
 
 class CapstoneState(TypedDict):
-    # Input
     question:       str
-    # Memory
     messages:       List[dict]
-    user_name:      str          # extracted from "my name is …"
-    # Routing
-    route:          str          # "retrieve" | "memory_only" | "tool"
-    # RAG
+    user_name:      str          
+    route:          str          
     retrieved:      str
     sources:        List[str]
-    # Tool
     tool_result:    str
-    # Answer
     answer:         str
-    # Quality control
     faithfulness:   float
     eval_retries:   int
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 # MODEL  (lazy-initialised so the module can be imported without env vars)
-# ─────────────────────────────────────────────────────────────────────────────
 
 _llm = None
 _embedder = None
@@ -448,9 +431,7 @@ def _get_collection():
     return _collection
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 # NODE FUNCTIONS
-# ─────────────────────────────────────────────────────────────────────────────
 
 def memory_node(state: CapstoneState) -> dict:
     """Append question to history, apply sliding window, extract user name."""
@@ -648,9 +629,7 @@ def save_node(state: CapstoneState) -> dict:
     return {"messages": msgs}
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 # ROUTING FUNCTIONS
-# ─────────────────────────────────────────────────────────────────────────────
 
 def route_decision(state: CapstoneState) -> str:
     route = state.get("route", "retrieve")
@@ -669,9 +648,7 @@ def eval_decision(state: CapstoneState) -> str:
     return "save"
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 # GRAPH ASSEMBLY
-# ─────────────────────────────────────────────────────────────────────────────
 
 def build_graph():
     graph = StateGraph(CapstoneState)
@@ -703,9 +680,7 @@ def build_graph():
     return app
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 # HELPER
-# ─────────────────────────────────────────────────────────────────────────────
 
 def ask(question: str, thread_id: str = "default", app=None) -> dict:
     if app is None:
@@ -715,9 +690,7 @@ def ask(question: str, thread_id: str = "default", app=None) -> dict:
     return result
 
 
-# ─────────────────────────────────────────────────────────────────────────────
 # QUICK SANITY CHECK
-# ─────────────────────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
     app = build_graph()

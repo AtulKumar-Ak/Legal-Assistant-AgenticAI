@@ -1,7 +1,4 @@
-"""
-capstone_streamlit.py — Legal Document Assistant
-Run: streamlit run capstone_streamlit.py
-"""
+
 import streamlit as st
 import uuid
 import os
@@ -22,11 +19,11 @@ st.caption(
     "deeds, agreements, and remedies under Indian law."
 )
 
-# ── Load models and KB (cached) ───────────────────────────────────────────────
+#Load models and KB (cached) 
 @st.cache_resource
 def load_agent():
     from agent import build_graph, _get_collection, DOCUMENTS
-    collection = _get_collection()   # initialises KB on first call
+    collection = _get_collection()   
     app        = build_graph()
     return app, collection, DOCUMENTS
 
@@ -37,13 +34,13 @@ except Exception as e:
     st.error(f"Failed to load agent: {e}")
     st.stop()
 
-# ── Session state ──────────────────────────────────────────────────────────────
+# Session state 
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "thread_id" not in st.session_state:
     st.session_state.thread_id = str(uuid.uuid4())[:8]
 
-# ── Sidebar ───────────────────────────────────────────────────────────────────
+# Sidebar 
 with st.sidebar:
     st.header("About")
     st.write(
@@ -68,12 +65,12 @@ with st.sidebar:
         "Always consult a qualified lawyer for your specific situation."
     )
 
-# ── Display history ───────────────────────────────────────────────────────────
+#Display history
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.write(msg["content"])
 
-# ── Chat input ────────────────────────────────────────────────────────────────
+# Chat input 
 if prompt := st.chat_input("Ask about an NDA, sale deed, employment contract…"):
     with st.chat_message("user"):
         st.write(prompt)
